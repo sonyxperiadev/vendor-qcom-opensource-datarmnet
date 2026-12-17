@@ -1,4 +1,5 @@
 load(":define_modules.bzl", "define_modules")
+load("//build:somc.bzl", "SOMC_VARIANTS")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
 
 define_modules("pineapple", "consolidate")
@@ -15,6 +16,9 @@ define_modules("monaco", "perf")
 
 define_modules("tuna", "consolidate")
 define_modules("tuna", "perf")
+
+# Sony platforms (//build:somc.bzl)
+[define_modules(t, v) for (t, v) in SOMC_VARIANTS]
 
 package(
     default_visibility = [

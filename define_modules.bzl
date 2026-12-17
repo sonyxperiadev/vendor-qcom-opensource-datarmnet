@@ -1,5 +1,6 @@
 load("//build/bazel_common_rules/dist:dist.bzl", "copy_to_dist_dir")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
+load("//build:somc.bzl", "KERNEL")
 
 def define_modules(target, variant):
     kernel_build_variant = "{}_{}".format(target, variant)
@@ -27,12 +28,12 @@ def define_modules(target, variant):
                 True: [
                     "core/rmnet_ctl_client.c",
                 ],
-	    },
+	        },
             "CONFIG_ARCH_PARROT": {
                 True: [
                     "core/rmnet_ctl_client.c",
                 ],
-	    },
+	        },
             "CONFIG_ARCH_MONACO": {
                 True: [
                     "core/rmnet_ctl_client.c",
@@ -43,12 +44,22 @@ def define_modules(target, variant):
                     "core/rmnet_ctl_client.c",
                 ],
             },
+            "CONFIG_ARCH_KALAMA": {
+                True: [
+                    "core/rmnet_ctl_client.c",
+                ],
+            },
+            "CONFIG_ARCH_WAIPIO": {
+                True: [
+                    "core/rmnet_ctl_client.c",
+                ],
+            },
         },
-        kernel_build = "//msm-kernel:{}".format(kernel_build_variant),
+        kernel_build = "{}:{}".format(KERNEL, kernel_build_variant),
         deps = [
-            "//vendor/qcom/opensource/dataipa:{}_ipam".format(kernel_build_variant),
-            "//msm-kernel:all_headers",
-            "//vendor/qcom/opensource/dataipa:include_headers",
+            "//modules/dataipa:{}_ipam".format(kernel_build_variant),
+            KERNEL + ":all_headers",
+            "//modules/dataipa:include_headers",
         ],
     )
 
@@ -76,16 +87,27 @@ def define_modules(target, variant):
         local_defines = [
             "RMNET_TRACE_INCLUDE_PATH={}/core".format(include_base),
         ],
-        kernel_build = "//msm-kernel:{}".format(kernel_build_variant),
+        kernel_build = "{}:{}".format(KERNEL, kernel_build_variant),
         deps = [
             ":rmnet_core_headers",
             ":{}_rmnet_ctl".format(kernel_build_variant),
-            "//vendor/qcom/opensource/dataipa:{}_ipam".format(kernel_build_variant),
-            "//vendor/qcom/opensource/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant),
-            "//msm-kernel:all_headers",
-            "//vendor/qcom/opensource/dataipa:include_headers",
-            "//vendor/qcom/opensource/datarmnet-ext/mem:rmnet_mem_headers",
+            "//modules/dataipa:{}_ipam".format(kernel_build_variant),
+            "//modules/datarmnet-ext/mem:{}_rmnet_mem".format(kernel_build_variant),
+            KERNEL + ":all_headers",
+            "//modules/dataipa:include_headers",
+            "//modules/datarmnet-ext/mem:rmnet_mem_headers",
         ],
+    )
+
+    # All modules of the variant, e.g. for the ext_modules of the Sony
+    # kernels (msm-kernel/somc).
+    native.filegroup(
+        name = "{}_datarmnet".format(kernel_build_variant),
+        srcs = [
+            "{}_rmnet_core".format(kernel_build_variant),
+            "{}_rmnet_ctl".format(kernel_build_variant),
+        ],
+        visibility = ["//visibility:public"],
     )
 
     copy_to_dist_dir(
